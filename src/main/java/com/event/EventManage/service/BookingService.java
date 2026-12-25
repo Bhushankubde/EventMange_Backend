@@ -141,6 +141,11 @@ public class BookingService {
                 " by " + savedBooking.getFullName() + " (Total: ₹" + totalAmount + ")",
                 "INFO"
             );
+            notificationService.sendUserNotification(
+                user.getEmail(),
+                "Booking #" + savedBooking.getBookingNumber() + " submitted! Pending admin confirmation.",
+                "SUCCESS"
+            );
         } catch (Exception e) {
             log.error("Failed to send online booking notification", e);
         }
@@ -203,6 +208,18 @@ public class BookingService {
             }
         }
         
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+        if (newStatus != oldStatus && saved.getUser() != null && saved.getUser().getEmail() != null) {
+            try {
+                notificationService.sendUserNotification(
+                    saved.getUser().getEmail(),
+                    "Your booking #" + saved.getBookingNumber() + " status updated to: " + newStatus.name(),
+                    "INFO"
+                );
+            } catch (Exception e) {
+                log.error("Failed to send user booking status notification", e);
+            }
+        }
+        return saved;
     }
 }

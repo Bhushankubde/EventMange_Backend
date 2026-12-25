@@ -35,8 +35,9 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(ApiResponse.error("Unauthorized", HttpStatus.UNAUTHORIZED.value()));
         }
-        log.info("Fetching notifications for authenticated user: {}", authentication.getName());
-        List<Notification> notifications = notificationRepository.findByOrderByCreatedAtDesc();
+        String email = authentication.getName();
+        log.info("Fetching notifications for authenticated user: {}", email);
+        List<Notification> notifications = notificationRepository.findByRecipientEmailOrderByCreatedAtDesc(email);
         return ResponseEntity.ok(ApiResponse.success(notifications, "Notifications retrieved successfully", HttpStatus.OK.value()));
     }
 
