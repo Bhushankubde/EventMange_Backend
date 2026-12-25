@@ -20,10 +20,20 @@ public class NotificationService {
     private final ObjectMapper objectMapper;
 
     public Notification sendNotification(String message, String type) {
-        log.info("Creating notification: {} (type: {})", message, type);
+        return createAndBroadcast(message, type, null, "ADMIN");
+    }
+
+    public Notification sendUserNotification(String recipientEmail, String message, String type) {
+        return createAndBroadcast(message, type, recipientEmail, "USER");
+    }
+
+    private Notification createAndBroadcast(String message, String type, String recipientEmail, String targetRole) {
+        log.info("Creating notification: {} (type: {}, targetRole: {}, recipient: {})", message, type, targetRole, recipientEmail);
         Notification notification = Notification.builder()
                 .message(message)
                 .type(type)
+                .recipientEmail(recipientEmail)
+                .targetRole(targetRole)
                 .readStatus(false)
                 .createdAt(LocalDateTime.now())
                 .build();

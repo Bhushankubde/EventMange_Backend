@@ -22,6 +22,10 @@ public class Notification {
 
     private String type; // INFO, WARNING, SUCCESS
 
+    private String recipientEmail; // Target user email for user-scoped notifications
+
+    private String targetRole; // ADMIN or USER
+
     private boolean readStatus = false;
 
     @CreationTimestamp

@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface NotificationRepository extends JpaRepository<Notification, String> {
     List<Notification> findByOrderByCreatedAtDesc();
+    List<Notification> findByRecipientEmailOrderByCreatedAtDesc(String recipientEmail);
+    List<Notification> findByTargetRoleOrTargetRoleIsNullOrderByCreatedAtDesc(String targetRole);
 }
