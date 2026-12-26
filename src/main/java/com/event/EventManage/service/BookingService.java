@@ -44,9 +44,12 @@ public class BookingService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         if (user.getRole() == Role.ADMIN || user.getRole() == Role.STAFF) {
-            return bookingRepository.findAll();
+            return bookingRepository.findAllByOrderByCreatedAtDesc();
         } else {
-            return bookingRepository.findByUserId(user.getId());
+            return bookingRepository.findByUserIdOrderByCreatedAtDesc(user.getId())
+                    .stream()
+                    .filter(b -> !Boolean.TRUE.equals(b.getHiddenForUser()))
+                    .toList();
         }
     }
     
@@ -221,5 +224,27 @@ public class BookingService {
             }
         }
         return saved;
+    }
+
+    @Transactional
+    public Booking updateBookingPayment(String id, BigDecimal paidAmount, String paymentNotes) {
+        log.info("Updating payment details for booking ID: {}", id);
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        booking.setPaidAmount(paidAmount != null ? paidAmount : BigDecimal.ZERO);
+        booking.setPaymentNotes(paymentNotes);
+        return bookingRepository.save(booking);
+    }
+
+    @Transactional
+    public void hideBookingForUser(String id, String userEmail) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        if (booking.getUser() == null || !booking.getUser().getEmail().equalsIgnoreCase(userEmail)) {
+            throw new BadRequestException("You can only remove your own bookings from your history.");
+        }
+        booking.setHiddenForUser(true);
+        bookingRepository.save(booking);
+        log.info("Booking {} hidden from history for user {}", id, userEmail);
     }
 }

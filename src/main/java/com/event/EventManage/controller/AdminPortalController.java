@@ -203,7 +203,11 @@ public class AdminPortalController {
     // ==========================================
     @GetMapping("/notifications")
     public ResponseEntity<ApiResponse<List<Notification>>> getAllNotifications() {
-        return ResponseEntity.ok(ApiResponse.success(notificationRepository.findByOrderByCreatedAtDesc(), "Notifications retrieved", HttpStatus.OK.value()));
+        return ResponseEntity.ok(ApiResponse.success(
+                notificationRepository.findByTargetRoleOrTargetRoleIsNullOrderByCreatedAtDesc("ADMIN"),
+                "Notifications retrieved",
+                HttpStatus.OK.value()
+        ));
     }
 
     @PostMapping("/notifications")
@@ -214,12 +218,22 @@ public class AdminPortalController {
 
     @PostMapping("/notifications/mark-read")
     public ResponseEntity<ApiResponse<Void>> markAllAsRead() {
-        List<Notification> list = notificationRepository.findAll();
+        List<Notification> list = notificationRepository.findByTargetRoleOrTargetRoleIsNullOrderByCreatedAtDesc("ADMIN");
         for (Notification n : list) {
             n.setReadStatus(true);
         }
         notificationRepository.saveAll(list);
         return ResponseEntity.ok(ApiResponse.success(null, "All notifications marked as read", HttpStatus.OK.value()));
+    }
+
+    @DeleteMapping("/notifications/clear")
+    public ResponseEntity<ApiResponse<Void>> clearAdminNotifications() {
+        List<Notification> list = notificationRepository.findByTargetRoleOrTargetRoleIsNullOrderByCreatedAtDesc("ADMIN");
+        if (!list.isEmpty()) {
+            notificationRepository.deleteAll(list);
+        }
+        log.info("Cleared {} admin notifications", list.size());
+        return ResponseEntity.ok(ApiResponse.success(null, "All admin notifications cleared", HttpStatus.OK.value()));
     }
 
     @PutMapping("/notifications/{id}/read")

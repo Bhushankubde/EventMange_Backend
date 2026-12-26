@@ -40,12 +40,18 @@ public class NotificationService {
 
         Notification saved = notificationRepository.save(notification);
 
-        // Serialize and broadcast via WebSockets
+        // Route notification strictly to intended recipients over WebSocket
         try {
             String jsonMessage = objectMapper.writeValueAsString(saved);
-            webSocketHandler.broadcast(jsonMessage);
+            if ("ADMIN".equalsIgnoreCase(targetRole)) {
+                webSocketHandler.sendToAdmins(jsonMessage);
+            } else if (recipientEmail != null && !recipientEmail.trim().isEmpty()) {
+                webSocketHandler.sendToUser(recipientEmail, jsonMessage);
+            } else {
+                webSocketHandler.broadcast(jsonMessage);
+            }
         } catch (Exception e) {
-            log.error("Failed to serialize notification for broadcast", e);
+            log.error("Failed to serialize notification for WebSocket delivery", e);
         }
 
         return saved;

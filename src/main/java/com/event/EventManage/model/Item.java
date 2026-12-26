@@ -57,6 +57,9 @@ public class Item {
     @Column(columnDefinition = "BOOLEAN DEFAULT TRUE")
     private Boolean available = true;
 
+    @Column(name = "trending", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private Boolean trending = false;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

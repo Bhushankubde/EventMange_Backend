@@ -59,6 +59,15 @@ public class Booking {
     @Column(columnDefinition = "VARCHAR(255) DEFAULT 'PENDING'")
     private BookingStatus status = BookingStatus.PENDING;
 
+    @Column(name = "paid_amount", precision = 10, scale = 2)
+    private BigDecimal paidAmount = BigDecimal.ZERO;
+
+    @Column(name = "payment_notes", length = 1000)
+    private String paymentNotes;
+
+    @Column(name = "hidden_for_user", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private Boolean hiddenForUser = false;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

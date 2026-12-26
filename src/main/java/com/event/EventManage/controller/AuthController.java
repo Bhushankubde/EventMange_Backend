@@ -56,7 +56,12 @@ public class AuthController {
                 .map(RefreshToken::getUser)
                 .map(user -> {
                     String token = jwtTokenProvider.generateTokenFromUsername(user.getEmail(), user.getRole().name());
-                    return ResponseEntity.ok(ApiResponse.success(new TokenRefreshResponse(token, requestRefreshToken), "Token refreshed successfully", HttpStatus.OK.value()));
+                    RefreshToken rotated = refreshTokenService.createRefreshToken(user.getId());
+                    return ResponseEntity.ok(ApiResponse.success(
+                            new TokenRefreshResponse(token, rotated.getToken()),
+                            "Token refreshed successfully",
+                            HttpStatus.OK.value()
+                    ));
                 })
                 .orElseThrow(() -> new TokenRefreshException(requestRefreshToken, "Refresh token is not in database!"));
     }

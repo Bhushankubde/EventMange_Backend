@@ -9,6 +9,7 @@ import com.event.EventManage.repository.UserRepository;
 import com.event.EventManage.repository.NotificationRepository;
 import com.event.EventManage.service.ImageUploadService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +42,21 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(notifications, "Notifications retrieved successfully", HttpStatus.OK.value()));
     }
 
+    @DeleteMapping("/notifications/clear")
+    public ResponseEntity<ApiResponse<Void>> clearUserNotifications(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error("Unauthorized", HttpStatus.UNAUTHORIZED.value()));
+        }
+        String email = authentication.getName();
+        List<Notification> userNotifs = notificationRepository.findByRecipientEmailOrderByCreatedAtDesc(email);
+        if (!userNotifs.isEmpty()) {
+            notificationRepository.deleteAll(userNotifs);
+        }
+        log.info("Cleared {} notifications for user: {}", userNotifs.size(), email);
+        return ResponseEntity.ok(ApiResponse.success(null, "All notifications cleared", HttpStatus.OK.value()));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<UserProfileResponse>> getCurrentUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -60,7 +76,7 @@ public class UserController {
 
     @PutMapping("/me")
     public ResponseEntity<ApiResponse<UserProfileResponse>> updateCurrentUser(
-            @RequestBody UpdateProfileRequest request, Authentication authentication) {
+            @Valid @RequestBody UpdateProfileRequest request, Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(ApiResponse.error("Unauthorized", HttpStatus.UNAUTHORIZED.value()));
