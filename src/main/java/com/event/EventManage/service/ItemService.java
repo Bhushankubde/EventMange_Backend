@@ -69,6 +69,9 @@ public class ItemService {
         if (item.getAvailable() == null) {
             item.setAvailable(true);
         }
+        if (item.getTrending() == null) {
+            item.setTrending(false);
+        }
         if (item.getTotalQuantity() == null || item.getTotalQuantity() == 0) {
             item.setTotalQuantity(item.getStock() != null ? item.getStock() : 0);
         }
@@ -112,6 +115,7 @@ public class ItemService {
         
         item.setImageUrl(updatedItem.getImageUrl());
         item.setAvailable(updatedItem.getAvailable());
+        item.setTrending(Boolean.TRUE.equals(updatedItem.getTrending()));
         
         String catId = updatedItem.getTempCategoryId();
         if (catId == null && updatedItem.getCategory() != null) {

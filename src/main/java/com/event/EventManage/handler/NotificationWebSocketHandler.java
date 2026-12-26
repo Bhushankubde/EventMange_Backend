@@ -45,20 +45,56 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
     }
 
     public void broadcast(String message) {
-        log.info("Broadcasting notification message to {} active sessions", sessions.size());
+        log.info("Broadcasting public message to {} active sessions", sessions.size());
         List<WebSocketSession> deadSessions = new CopyOnWriteArrayList<>();
         for (WebSocketSession session : sessions) {
-            if (session.isOpen()) {
-                try {
-                    session.sendMessage(new TextMessage(message));
-                } catch (IOException e) {
-                    log.error("Error sending message to session {}", session.getId(), e);
-                    deadSessions.add(session);
-                }
-            } else {
+            if (!sendSafe(session, message)) {
                 deadSessions.add(session);
             }
         }
         sessions.removeAll(deadSessions);
+    }
+
+    public void sendToUser(String email, String message) {
+        if (email == null || email.trim().isEmpty()) return;
+        log.info("Sending targeted WebSocket notification to user: {}", email);
+        List<WebSocketSession> deadSessions = new CopyOnWriteArrayList<>();
+        for (WebSocketSession session : sessions) {
+            Object usernameAttr = session.getAttributes().get("username");
+            if (usernameAttr != null && email.equalsIgnoreCase(usernameAttr.toString())) {
+                if (!sendSafe(session, message)) {
+                    deadSessions.add(session);
+                }
+            }
+        }
+        sessions.removeAll(deadSessions);
+    }
+
+    public void sendToAdmins(String message) {
+        log.info("Sending targeted WebSocket notification to ADMIN/STAFF sessions");
+        List<WebSocketSession> deadSessions = new CopyOnWriteArrayList<>();
+        for (WebSocketSession session : sessions) {
+            Object roleAttr = session.getAttributes().get("role");
+            String role = roleAttr != null ? roleAttr.toString().toUpperCase() : "";
+            if (role.contains("ADMIN") || role.contains("STAFF")) {
+                if (!sendSafe(session, message)) {
+                    deadSessions.add(session);
+                }
+            }
+        }
+        sessions.removeAll(deadSessions);
+    }
+
+    private boolean sendSafe(WebSocketSession session, String message) {
+        if (session.isOpen()) {
+            try {
+                session.sendMessage(new TextMessage(message));
+                return true;
+            } catch (IOException e) {
+                log.error("Error sending message to session {}", session.getId(), e);
+                return false;
+            }
+        }
+        return false;
     }
 }

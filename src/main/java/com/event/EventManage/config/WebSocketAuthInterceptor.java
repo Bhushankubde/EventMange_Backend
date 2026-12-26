@@ -29,11 +29,14 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor {
             
             if (token != null && tokenProvider.validateToken(token)) {
                 String username = tokenProvider.getUsernameFromJWT(token);
-                log.info("WebSocket Handshake authentication successful for user: {}", username);
+                String role = tokenProvider.getRoleFromJWT(token);
+                log.info("WebSocket Handshake authentication successful for user: {} (role: {})", username, role);
                 attributes.put("username", username);
+                attributes.put("role", role);
             } else {
                 log.info("WebSocket Handshake: Anonymous guest connection allowed");
                 attributes.put("username", "anonymous");
+                attributes.put("role", "GUEST");
             }
             return true;
         }

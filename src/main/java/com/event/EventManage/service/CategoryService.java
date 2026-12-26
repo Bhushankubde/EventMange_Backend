@@ -25,6 +25,8 @@ public class CategoryService {
     
     public Category createCategory(Category category) { 
         log.info("Creating new category: {}", category.getName());
+        if (category.getActive() == null) category.setActive(true);
+        if (category.getDisplayOrder() == null) category.setDisplayOrder(0);
         return categoryRepository.save(category); 
     }
     
@@ -34,6 +36,12 @@ public class CategoryService {
         category.setName(updatedCategory.getName());
         category.setDescription(updatedCategory.getDescription());
         category.setImageUrl(updatedCategory.getImageUrl());
+        if (updatedCategory.getDisplayOrder() != null) {
+            category.setDisplayOrder(updatedCategory.getDisplayOrder());
+        }
+        if (updatedCategory.getActive() != null) {
+            category.setActive(updatedCategory.getActive());
+        }
         return categoryRepository.save(category);
     }
     

@@ -2,7 +2,9 @@ package com.event.EventManage.controller;
 
 import com.event.EventManage.dto.ApiResponse;
 import com.event.EventManage.model.Item;
+import com.event.EventManage.model.Category;
 import com.event.EventManage.repository.ItemRepository;
+import com.event.EventManage.repository.CategoryRepository;
 import com.event.EventManage.service.ImageUploadService;
 import com.event.EventManage.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +32,7 @@ public class ImageUploadController {
 
     private final ImageUploadService imageUploadService;
     private final ItemRepository itemRepository;
+    private final CategoryRepository categoryRepository;
 
     /**
      * Upload an image for a specific item.
@@ -64,6 +67,38 @@ public class ImageUploadController {
         return ResponseEntity.ok(ApiResponse.success(
                 Map.of("imageUrl", imageUrl),
                 "Image uploaded successfully",
+                HttpStatus.OK.value()
+        ));
+    }
+
+    /**
+     * Upload an image for a specific category.
+     * Admin only.
+     * POST /api/uploads/categories/{categoryId}
+     */
+    @PostMapping("/categories/{categoryId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Map<String, String>>> uploadCategoryImage(
+            @PathVariable String categoryId,
+            @RequestParam("file") MultipartFile file,
+            HttpServletRequest request) {
+
+        log.info("Received image upload request for category ID: {}", categoryId);
+
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + categoryId));
+
+        String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
+        String imageUrl = imageUploadService.uploadItemImage("cat-" + categoryId, file, baseUrl);
+
+        category.setImageUrl(imageUrl);
+        categoryRepository.save(category);
+
+        log.info("Category image uploaded and updated. URL: {}", imageUrl);
+
+        return ResponseEntity.ok(ApiResponse.success(
+                Map.of("imageUrl", imageUrl),
+                "Category image uploaded successfully",
                 HttpStatus.OK.value()
         ));
     }

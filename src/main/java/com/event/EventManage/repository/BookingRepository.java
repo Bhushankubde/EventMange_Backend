@@ -13,6 +13,10 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
 
     List<Booking> findByUserId(String userId);
 
+    List<Booking> findByUserIdOrderByCreatedAtDesc(String userId);
+
+    List<Booking> findAllByOrderByCreatedAtDesc();
+
     List<Booking> findByStatus(BookingStatus status);
 
     boolean existsByBookingNumber(String bookingNumber);
